@@ -3,12 +3,12 @@
 #   Es útil en sistemas Linux/Mac, pero en Windows no es obligatoria.
 
 import argparse               # Módulo para manejar argumentos desde la terminal (CLI).
-import pandas as pd            # type: ignore # Librería para análisis y manejo de datos (Excel, CSV, etc.).
-import matplotlib.pyplot as plt # type: ignore # Librería para crear gráficos.
+import pandas as pd            #  Librería para análisis y manejo de datos (Excel, CSV, etc.).
+import matplotlib.pyplot as plt # Librería para crear gráficos.
 from pathlib import Path        # Módulo que facilita trabajar con rutas de archivos.
 
 # ===============================================================
-# 🔹 FUNCIÓN PRINCIPAL: generar_reporte
+#   FUNCIÓN PRINCIPAL: generar_reporte
 # ===============================================================
 def generar_reporte(path_input: Path, path_output: Path):
     """
@@ -21,21 +21,21 @@ def generar_reporte(path_input: Path, path_output: Path):
     Además, crea un gráfico PNG de ventas por ciudad.
     """
 
-    # 1️⃣ Leer los datos del archivo Excel de entrada
+    # 1. Leer los datos del archivo Excel de entrada
     df = pd.read_excel(path_input)
 
-    # 2️⃣ Si existe la columna "Fecha", convertirla al tipo datetime (fecha real)
+    # 2. Si existe la columna "Fecha", convertirla al tipo datetime (fecha real)
     if "Fecha" in df.columns:
         df["Fecha"] = pd.to_datetime(df["Fecha"])
 
-    # 3️⃣ Validar que existan todas las columnas requeridas
+    # 3. Validar que existan todas las columnas requeridas
     required_cols = {"Fecha", "Cliente", "Monto", "Ciudad"}   # conjunto de columnas que deben existir
     missing = required_cols - set(df.columns)                 # diferencia entre las esperadas y las reales
     if missing:                                               # si falta alguna, se lanza un error
         raise ValueError(f"Faltan columnas requeridas: {missing}")
 
     # ===============================================================
-    # 🔹 BLOQUE 1: Ventas por ciudad
+    #  BLOQUE 1: Ventas por ciudad
     # ===============================================================
     ventas_ciudad = (
         df.groupby("Ciudad", as_index=False)["Monto"]  # agrupa por ciudad y suma la columna Monto
@@ -44,7 +44,7 @@ def generar_reporte(path_input: Path, path_output: Path):
     )
 
     # ===============================================================
-    # 🔹 BLOQUE 2: Ventas por día
+    #  BLOQUE 2: Ventas por día
     # ===============================================================
 
     # Crear una nueva columna 'Dia' extrayendo solo la fecha (sin hora)
@@ -58,7 +58,7 @@ def generar_reporte(path_input: Path, path_output: Path):
     )
 
     # ===============================================================
-    # 🔹 BLOQUE 3: Top 10 clientes
+    #  BLOQUE 3: Top 10 clientes
     # ===============================================================
     top_clientes = (
         df.groupby("Cliente", as_index=False)["Monto"]  # agrupar por cliente
@@ -68,7 +68,7 @@ def generar_reporte(path_input: Path, path_output: Path):
     )
 
     # ===============================================================
-    # 🔹 BLOQUE 4: Exportar resultados a Excel
+    #  BLOQUE 4: Exportar resultados a Excel
     # ===============================================================
     with pd.ExcelWriter(path_output, engine="openpyxl") as writer:
         # Guardar cada DataFrame en una hoja diferente
@@ -78,7 +78,7 @@ def generar_reporte(path_input: Path, path_output: Path):
         top_clientes.to_excel(writer, sheet_name="Top_10_Clientes", index=False)
 
     # ===============================================================
-    # 🔹 BLOQUE 5: Crear gráfico de barras (Ventas por ciudad)
+    #  BLOQUE 5: Crear gráfico de barras (Ventas por ciudad)
     # ===============================================================
     plt.figure(figsize=(8, 5))                              # tamaño del gráfico
     plt.bar(ventas_ciudad["Ciudad"], ventas_ciudad["Monto"]) # gráfico de barras
@@ -98,7 +98,7 @@ def generar_reporte(path_input: Path, path_output: Path):
     return str(path_output), str(plot_path)
 
 # ===============================================================
-# 🔹 FUNCIÓN main(): Maneja los argumentos desde la terminal
+#  FUNCIÓN main(): Maneja los argumentos desde la terminal
 # ===============================================================
 def main():
     # Crear un analizador de argumentos para ejecutar desde consola
@@ -115,12 +115,12 @@ def main():
     out_excel, out_png = generar_reporte(Path(args.input), Path(args.output))
 
     # Mostrar mensaje final con las rutas de salida
-    print("✅ Reporte generado:")
+    print("Reporte generado:")
     print("Excel:", out_excel)
     print("PNG  :", out_png)
 
 # ===============================================================
-# 🔹 EJECUCIÓN DEL SCRIPT
+#  EJECUCIÓN DEL SCRIPT
 # ===============================================================
 if __name__ == "__main__":
     # Esta condición se cumple cuando el archivo se ejecuta directamente
